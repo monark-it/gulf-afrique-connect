@@ -91,8 +91,21 @@ const ProcessSection = () => {
           {t("process.subtitle")}
         </motion.p>
 
+        {/* Phones: a plain list, the zigzag below needs more width */}
+        <ol className="space-y-4 md:hidden">
+          {steps.map((step, i) => (
+            <li key={i} className="flex gap-4 rounded-2xl border border-primary/30 bg-purple-deep p-5">
+              <span className="font-display text-lg font-bold text-primary">{String(i + 1).padStart(2, "0")}</span>
+              <div>
+                <h3 className="mb-1 font-display text-base font-bold text-white">{step.title}</h3>
+                <p className="font-body text-sm leading-relaxed text-white/80">{step.desc}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+
         {/* Steps area */}
-        <div className="relative max-w-4xl mx-auto">
+        <div className="relative max-w-4xl mx-auto hidden md:block">
 
           {/* Waving SVG dashed path — spans from first to last bubble center */}
           <div

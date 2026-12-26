@@ -1,6 +1,7 @@
 "use client";
-import { Building2, Phone, Mail, MapPin, FlaskConical, Space } from "lucide-react";
+import { Building2, Phone, Mail, MapPin } from "lucide-react";
 import Image from "next/image";
+import LegalLinks from "@/components/LegalLinks";
 
 
 const FooterSection = () => {
@@ -11,13 +12,12 @@ const FooterSection = () => {
 
         {/* LEFT : Brand + Services */}
         <div className="flex flex-col gap-2">
-          <a href="#" className="flex items-center">
+          <a href="#top" aria-label="Back to top" className="flex items-center">
             <Image 
               src="/Logo ResearchGuide.svg" 
               alt="ResearchGuide" 
               width={140} 
-              height={32} 
-              priority
+              height={73} 
               className="brightness-0 invert" 
             />
           </a>
@@ -25,35 +25,6 @@ const FooterSection = () => {
             Where Research Meets Opportunities
           </p>
 
-          <div className="mt-4 flex flex-wrap gap-x-2 gap-y-2 text-xs text-white/60 max-w-md">
-            <span>Innovation consulting services</span><span>·</span>
-            <span>R&D consulting</span><span>·</span>
-            <span>R&D outsourcing</span>
-            <span>Artificial intelligence experts</span><span>·</span>
-            <span>Renewable energy consultant</span>
-            <span>Scientific research methods</span><span>·</span>
-            <span>AI tools for academic research</span>
-            <span>Professional engineering consulting</span><span>·</span>
-            <span>Technology consulting firm</span>
-            <span>Research and development services</span><span>.</span>
-            <span>professional engineering consulting</span>
-            <span>Research monitoring</span><span>.</span>
-            <span>Journal ranking system</span><span>.</span>
-            <span>Research assistance</span>
-            <span>Research methodology</span><span>.</span>
-            <span>Data collection</span><span>.</span>
-            <span>Digital health</span>
-            <span>Earth sciences</span>
-            <span>Renewable energy consultant</span><span>.</span>
-            <span>Open access journals</span>
-            <span>Innovation consulting services</span><span>.</span>
-            <span>Applied physics</span><span>.</span>
-            <span>tech scouting</span>
-            <span>Virtual research environment</span><span>.</span>
-            <span>Tech scouting</span><span>.</span>
-            <span>R&D operations</span>
-            
-          </div>
         </div>
 
         {/* CENTER : Quick Links */}
@@ -112,7 +83,7 @@ const FooterSection = () => {
           </div>
 
           {/* Headquarters */}
-          <p className="text-xs text-white/40 uppercase tracking-widest mt-1">Headquarters</p>
+          <p className="text-xs text-white/70 uppercase tracking-widest mt-1">Headquarters</p>
           <div className="flex items-start gap-2">
             <MapPin className="w-5 h-5 mt-1 text-orange-500 flex-shrink-0" />
             <a
@@ -126,7 +97,7 @@ const FooterSection = () => {
           </div>
 
           {/* Branch Offices */}
-          <p className="text-xs text-white/40 uppercase tracking-widest mt-3">Branch Offices</p>
+          <p className="text-xs text-white/70 uppercase tracking-widest mt-3">Branch Offices</p>
           <div className="pl-3 border-l-2 border-white/10 flex flex-col gap-2">
 
             {/* Branch Office 1 */}
@@ -136,7 +107,7 @@ const FooterSection = () => {
                 href="https://maps.app.goo.gl/BKYwJ66qBWtWyENg8"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-white/50 text-sm hover:text-orange-400 transition-all underline underline-offset-2"
+                className="text-white/70 text-sm hover:text-orange-400 transition-all underline underline-offset-2"
               >
                 Office 18, 5th Floor, Bergis Business Center, Av. My Abdellah, Marrakesh - Morocco
               </a>
@@ -149,7 +120,7 @@ const FooterSection = () => {
                 href="https://maps.app.goo.gl/xksoJyDuF1Smvw6P7"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-white/50 text-sm hover:text-orange-400 transition-all underline underline-offset-2"
+                className="text-white/70 text-sm hover:text-orange-400 transition-all underline underline-offset-2"
               >
                 23 Arset Qortobi, 1st Floor, Marrakesh - Morocco
               </a>
@@ -163,9 +134,10 @@ const FooterSection = () => {
 
       {/* Bottom */}
       <div className="mt-8 border-t border-white/10 pt-4 text-center">
-        <p className="text-xs text-white/50">
+        <p className="text-xs text-white/70">
           © {new Date().getFullYear()} ResearchGuide — MONARK IT LLC. All rights reserved.
         </p>
+        <LegalLinks />
       </div>
 
     </footer>

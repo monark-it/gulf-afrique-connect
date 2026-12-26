@@ -1,51 +1,26 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { Resend } from "resend";
+import { deliverLead, escapeHtml, pickFields } from "@/lib/leads";
+import { isHuman, tooManyRequests } from "@/lib/guard";
 
-const resend = new Resend(process.env.RESEND_API_KEY!);
+// Room for a slow email and a slow Google Sheet.
+export const maxDuration = 30;
 
-function escapeHtml(str: string) {
-  return str
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#039;");
-}
+const SITE = "gulf";
+const SOURCE = "LP-Experts";
 
-async function sendToMake(payload: {
-  type: string;
-  name: string;
-  email: string;
-  organization: string;
-  address: string;
-  message: string;
-  source: string;  
-  submitted_at: string;
-}) {
-  const webhookUrl = process.env.MAKE_WEBHOOK_URL;
-  if (!webhookUrl) {
-    console.warn("Make_WEBHOOK_URL is not set — skipping Make.");
-    return;
-  }
-
-  try {
-    const res = await fetch(webhookUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-    if (!res.ok) {
-      console.error("Make webhook failed:", await res.text());
-    }
-  } catch (err) {
-    console.error("Make webhook error:", err);
-  }
-}
+// Columns in the Google Sheet
+const FIELDS = [
+  "type", "name", "email", "organization", "address", "message",
+];
 
 export async function POST(request: NextRequest) {
+  if (tooManyRequests(request)) {
+    return NextResponse.json({ error: "Too many requests. Please try again in a few minutes." }, { status: 429 });
+  }
+
   try {
     const body = await request.json();
-    const { type, name, email, organization, address, message, source } = body;
+    const { type, name, email, organization, address, message } = body;
 
     if (!name?.trim() || !email?.trim() || !organization?.trim() || !message?.trim()) {
       return NextResponse.json({ error: 'All fields are required' }, { status: 400 });
@@ -54,17 +29,11 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Invalid email address' }, { status: 400 });
     }
 
-    const recaptchaToken = body.recaptchaToken;
-    if (!recaptchaToken) {
-      return NextResponse.json({ error: "reCAPTCHA manquant" }, { status: 400 });
-    }
-    const verifyRes = await fetch(
-      `https://www.google.com/recaptcha/api/siteverify?secret=${process.env.RECAPTCHA_SECRET_KEY}&response=${recaptchaToken}`,
-      { method: "POST" }
-    );
-    const verifyData = await verifyRes.json();
-    if (!verifyData.success || verifyData.score < 0.5) {
-      return NextResponse.json({ error: "reCAPTCHA invalide" }, { status: 400 });
+    if (!(await isHuman(body.recaptchaToken))) {
+      return NextResponse.json(
+        { error: "We could not confirm you are not a robot. Please reload the page and try again." },
+        { status: 400 },
+      );
     }
 
     const safeName    = escapeHtml(name.trim());
@@ -73,21 +42,11 @@ export async function POST(request: NextRequest) {
     const safeAddress = escapeHtml(address?.trim() || "");
     const safeMessage = escapeHtml(message.trim());
 
-     const makePromise = sendToMake({
-      type,
-      name: safeName,
-      email: safeEmail,
-      organization: safeOrg,
-      address: safeAddress,
-      message: safeMessage,
-      source: source,
-      submitted_at: new Date().toISOString(),
-    });
-
-    const emailPromise = resend.emails.send({
-      from: "onboarding@resend.dev",
-      to: process.env.RECIPIENT_EMAIL!,
-      replyTo: safeEmail,
+    const delivered = await deliverLead({
+      site: SITE,
+      source: SOURCE,
+      fields: pickFields(body, FIELDS),
+      replyTo: email.trim(),
       subject: type === "client"
         ? `🏢 Nouvelle demande Organisation — ${safeName}`
         : `🔬 Nouvelle candidature Talent — ${safeName}`,
@@ -144,18 +103,14 @@ export async function POST(request: NextRequest) {
       `,
     });
 
-
-    const [{ error: notifError }] = await Promise.all([emailPromise, makePromise]);
-
-    if (notifError) {
-      console.error('Notification email error:', notifError);
-      return NextResponse.json({ error: 'Failed to send notification' }, { status: 500 });
+    if (!delivered) {
+      return NextResponse.json({ error: "We could not send your request. Please try again." }, { status: 500 });
     }
 
     return NextResponse.json({ ok: true });
 
   } catch (error) {
     console.error('Form submission error:', error);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    return NextResponse.json({ error: "Something went wrong. Please try again." }, { status: 500 });
   }
 }

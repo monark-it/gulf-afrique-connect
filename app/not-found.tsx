@@ -1,22 +1,13 @@
-'use client';
-import { useEffect } from "react";
+import Link from "next/link";
 
-const NotFound = () => {
-  useEffect(() => {
-    console.error("404 Error: User attempted to access non-existent route");
-  }, []);
-
+export default function NotFound() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-muted">
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">404</h1>
-        <p className="mb-4 text-xl text-muted-foreground">Oops! Page not found</p>
-        <a href="/" className="text-primary underline hover:text-primary/90">
-          Return to Home
-        </a>
-      </div>
-    </div>
+    <main className="flex min-h-screen flex-col items-center justify-center bg-background px-6 text-center">
+      <h1 className="text-3xl font-bold text-foreground">This page doesn&apos;t exist</h1>
+      <p className="mt-3 text-muted-foreground">The link may be old or mistyped.</p>
+      <Link href="/" className="mt-6 font-semibold text-foreground underline underline-offset-4">
+        Go to the home page
+      </Link>
+    </main>
   );
-};
-
-export default NotFound;
+}
